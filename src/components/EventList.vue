@@ -1,11 +1,10 @@
 <script setup lang="ts">
-import { toRef } from "vue";
 import type { CampusEvent } from "../types";
 import { useEventFilters } from "../composables/useEventFilters";
 import EventCard from "./EventCard.vue";
 
 const props = defineProps<{ events: CampusEvent[] }>();
-const { search, category, visible } = useEventFilters(toRef(props, "events"));
+const { search, category, visible } = useEventFilters(() => props.events);
 </script>
 
 <template>
