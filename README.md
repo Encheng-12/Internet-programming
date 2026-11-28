@@ -39,7 +39,8 @@ After removing `forbidNonWhitelisted: true` and keeping `whitelist: true`, `"boo
 The option was put back as `forbidNonWhitelisted: true` after the test.
 
 ## Part B
-curl.exe -i -X POST "http://localhost:3000/events" -H "Content-Type: application/json" --data-raw '{"title":"Pitch Night","category":"social","startsAt":"2026-12-01T18:00:00.000Z","location":"Hall","capacity":50}'
+
+- curl.exe -i -X POST "http://localhost:3000/events" -H "Content-Type: application/json" --data-raw '{"title":"Pitch Night","category":"social","startsAt":"2026-12-01T18:00:00.000Z","location":"Hall","capacity":50}'
 HTTP/1.1 400 Bad Request
 X-Powered-By: Express
 Access-Control-Allow-Origin: http://localhost:5173
@@ -53,7 +54,7 @@ Keep-Alive: timeout=5
 
 {"message":"Expected property name or '}' in JSON at position 1 (line 1 column 2)","error":"Bad Request","statusCode":400}
 
-curl.exe -i -X POST "http://localhost:3000/events" -H "Content-Type: application/json" --data-raw '{"title":"Pitch Night","category":"social","startsAt":"2026-12-01T18:00:00.000Z","location":"Hall","capacity":50}'
+- curl.exe -i -X POST "http://localhost:3000/events" -H "Content-Type: application/json" --data-raw '{"title":"Pitch Night","category":"social","startsAt":"2026-12-01T18:00:00.000Z","location":"Hall","capacity":50}'
 HTTP/1.1 400 Bad Request
 X-Powered-By: Express
 Access-Control-Allow-Origin: http://localhost:5173
