@@ -64,6 +64,15 @@ describe('Campus Events API (e2e)', () => {
       await http.get('/events/7').expect(200);
     });
 
+    it('can associate an event with an existing organizer', async () => {
+      const res = await http
+        .post('/events')
+        .send({ ...newEvent, organizerId: 1 })
+        .expect(201);
+      expect(res.body.organizerId).toBe(1);
+      await http.post('/events').send({ ...newEvent, organizerId: 999 }).expect(404);
+    });
+
     it('POST /events with invalid data is 400 with a message per problem', async () => {
       const res = await http
         .post('/events')

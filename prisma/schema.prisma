@@ -18,30 +18,41 @@ enum Category {
 }
 
 model Event {
-  id          Int       @id @default(autoincrement())
-  title       String    @db.VarChar(100)
+  id          Int        @id @default(autoincrement())
+  title       String     @db.VarChar(100)
   category    Category
   startsAt    DateTime
-  location    String    @db.VarChar(100)
+  location    String     @db.VarChar(100)
   capacity    Int
-  booked      Int       @default(0)
-  description String    @default("") @db.VarChar(500)
-  createdAt   DateTime  @default(now())
-  bookings    Booking[]   // TODO A: uncomment once the Booking model exists
+  booked      Int        @default(0)
+  description String     @default("") @db.VarChar(500)
+  createdAt   DateTime   @default(now())
+  bookings    Booking[] // TODO A: uncomment once the Booking model exists
+  organizerId Int?
+  organizer   Organizer? @relation(fields: [organizerId], references: [id], onDelete: SetNull)
 
   @@index([startsAt])
+  @@index([organizerId])
 }
 
-model Booking{
-  id          Int       @id @default(autoincrement())
-  name        String    @db.VarChar(100)
-  email       String    @db.VarChar(100)
-  seats       Int
-  createdAt   DateTime  @default(now())
-  eventId     Int
-  event       Event     @relation(fields: [eventId], references: [id], onDelete: Cascade)
-  
+model Booking {
+  id        Int      @id @default(autoincrement())
+  name      String   @db.VarChar(100)
+  email     String   @db.VarChar(100)
+  seats     Int
+  createdAt DateTime @default(now())
+  eventId   Int
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
   @@index([eventId])
+}
+
+model Organizer {
+  id        Int      @id @default(autoincrement())
+  name      String   @db.VarChar(100)
+  email     String   @unique @db.VarChar(100)
+  createdAt DateTime @default(now())
+  events    Event[]
 }
 
 // TODO A: add the Booking model, then run: npx prisma migrate dev --name init

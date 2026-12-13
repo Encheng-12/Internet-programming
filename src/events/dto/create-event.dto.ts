@@ -37,4 +37,9 @@ export class CreateEventDto {
   @IsString()
   @MaxLength(500)
   description?: string;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  organizerId?: number;
 }

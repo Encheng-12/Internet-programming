@@ -1,8 +1,7 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
-
 void [ConflictException, NotFoundException]; // you will need these
 import { PrismaService } from '../prisma/prisma.service.js';
-import type { Booking } from '../generated/prisma/client.js';
+import { Prisma, type Booking } from '../generated/prisma/client.js';
 import { CreateBookingDto } from './dto/create-booking.dto.js';
 
 @Injectable()
@@ -36,14 +35,22 @@ export class BookingsService {
   // TODO C2: 404 if the booking does not exist; otherwise delete it AND give its seats
   // back to the event, both in one transaction (the array form of $transaction is enough)
   async remove(id: number): Promise<void> {
-    return this.prisma.$transaction(async (tx) => {
-      const booking = await tx.booking.findUnique({ where: { id } });
-      if (!booking) throw new NotFoundException(`Booking ${id} not found`);
-      await tx.event.updateMany({
-        where: { id: booking.eventId },
-        data: { booked: { decrement: booking.seats } },
-      });
-      await tx.booking.delete({ where: { id } });
-    });
+    const booking = await this.prisma.booking.findUnique({ where: { id } });
+    if (!booking) throw new NotFoundException(`Booking ${id} not found`);
+
+    try {
+      await this.prisma.$transaction([
+        this.prisma.event.update({
+          where: { id: booking.eventId },
+          data: { booked: { decrement: booking.seats } },
+        }),
+        this.prisma.booking.delete({ where: { id } }),
+      ]);
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
+        throw new NotFoundException(`Booking ${id} not found`);
+      }
+      throw error;
+    }
   }
 }

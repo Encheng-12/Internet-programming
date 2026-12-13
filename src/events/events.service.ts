@@ -32,24 +32,26 @@ export class EventsService {
   }
 
   // TODO B1: insert a new event and return it (booked and description have defaults in the schema)
-  create(dto: CreateEventDto): Promise<Event> {
-    return this.prisma.event.create({ data: dto });  
-    throw new Error('TODO B1');
+  async create(dto: CreateEventDto): Promise<Event> {
+    if (dto.organizerId != null) await this.findOrganizer(dto.organizerId);
+    return this.prisma.event.create({ data: dto });
   }
 
   // TODO B2: 404 if the event does not exist, otherwise update only the fields in dto
   async update(id: number, dto: UpdateEventDto): Promise<Event> {
     await this.findOne(id); // throws 404 if not found
+    if (dto.organizerId != null) await this.findOrganizer(dto.organizerId);
     return this.prisma.event.update({ where: { id }, data: dto });
-
-    throw new Error('TODO B2');
   }
 
   // TODO B3: 404 if the event does not exist, otherwise delete it
   async remove(id: number): Promise<void> {
     await this.findOne(id); // throws 404 if not found
     await this.prisma.event.delete({ where: { id } });
+  }
 
-    throw new Error('TODO B3');
+  private async findOrganizer(id: number): Promise<void> {
+    const organizer = await this.prisma.organizer.findUnique({ where: { id } });
+    if (!organizer) throw new NotFoundException(`Organizer ${id} not found`);
   }
 }
